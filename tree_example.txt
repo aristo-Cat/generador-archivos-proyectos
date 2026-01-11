@@ -1,3 +1,0 @@
-ruta base : C:\Users\juanc\OneDrive\Documents\1.-learn_python\1.-proyectos
-nombre del Proyecto: 1.-scrapper
-nombre de archivos: main.py, parsing.py, test_manual.py, fixture/sample_1.html
