@@ -1,91 +1,82 @@
-# Generador de estructura de proyecto (Python)
+# Project Scaffolder
 
-Script interactivo en Python para crear rápidamente una **estructura inicial de proyecto** (carpetas y archivos vacíos) a partir de una **lista de rutas separadas por comas**.
+A GUI tool for quickly scaffolding project structures from predefined templates.
 
-## Qué hace
+## Quick Start
 
-Al ejecutar el script, te pedirá:
-
-1) **Nombre del proyecto**
-2) **Ruta base** donde crear la carpeta del proyecto
-3) **Lista de rutas** a crear dentro del proyecto (separadas por comas)
-
-Luego:
-
-- Crea la carpeta del proyecto: `<ruta_base>/<nombre_proyecto>`
-- Interpreta cada ruta:
-  - **Carpeta** si termina en `/` o `\`
-  - **Archivo** si no termina en `/` ni `\`
-- Para archivos con subcarpetas (ej. `src/utils/helpers.py`), crea automáticamente las **carpetas padre**.
-- Imprime por pantalla cada elemento creado/asegurado:
-  - `CARPETA: <ruta>`
-  - `ARCHIVO: <ruta>`
-
-## Formato de entrada (lista por comas)
-
-- Pegas todo en una sola línea, separado por comas.
-- Las rutas son **relativas al proyecto**.
-- Puedes incluir rutas anidadas con `/` (funciona también en Windows porque el script usa `pathlib`).
-
-Ejemplo válido:
-
-```txt
-main.py, parsing.py, tests/, fixture/sample_1.html, src/, src/utils/helpers.py
-```
-
-## Ejemplo de uso
-
-Ejecuta:
+If you just want to use the app, download or build the executable:
 
 ```bash
-python scaffold.py
+pip install -r requirements.txt
+python scripts/build_exe.py
 ```
 
-Ejemplo de sesión:
+Then open `dist/scaffolder.exe` with a double-click. No terminal or Python installation needed at runtime.
 
-- Nombre del proyecto: `mi_proyecto`
-- Ruta base: `C:\dev`
-- Rutas: `main.py, src/, src/utils/helpers.py, out/`
+## Templates
 
-Resultado esperado (estructura):
+| Template | Description |
+|----------|-------------|
+| **Python CLI Tool** | CLI standard with src, tests, utils |
+| **Web Backend API** | FastAPI-style with routes, models, services |
+| **Data Science** | Notebooks, raw/processed data, pipeline |
 
-```txt
-C:\dev\mi_proyecto\
-  main.py
-  src\
-    utils\
-      helpers.py
-  out\
+## How It Works
+
+1. Enter a project name (alphanumeric, hyphens allowed)
+2. Browse or type a base directory path
+3. Select a template from the predefined options
+4. Preview the directory structure in real time
+5. Click "Create Project" to scaffold
+
+The engine creates directories for paths ending in `/` and empty files otherwise, nesting as needed.
+
+## Development
+
+### Install dev dependencies
+
+```bash
+pip install -r requirements-dev.txt
 ```
 
-## Comportamiento con archivos existentes (IMPORTANTE)
+### Run in GUI mode
 
-Actualmente el script crea archivos con:
-
-```python
-Path.touch(exist_ok=True)
+```bash
+python -m src.gui
 ```
 
-Esto significa:
+### Run tests
 
-- Si el archivo **no existe**, se crea vacío.
-- Si el archivo **ya existe**, **no falla**.
-- Puede actualizar la **fecha de modificación (mtime)** del archivo existente (comportamiento típico de `touch`).
+```bash
+python -m pytest tests/ -v --cov=src/core --cov-report=term-missing
+```
 
-Si quieres evitar tocar archivos existentes y que no cambie el timestamp, se puede cambiar a:
+## Project Structure
 
-- comprobar `exists()` y saltar, o
-- crear con modo exclusivo `open("x")`.
+```
+src/
+├── core/               # Pure logic (no GUI, no I/O)
+│   ├── scaffold_engine.py  # Project creation engine
+│   ├── templates.py        # Predefined templates (frozen dataclasses)
+│   ├── validators.py       # Input validation
+│   └── preview.py          # ASCII tree renderer
+├── gui/                # Tkinter GUI layer
+│   ├── app.py              # Main window orchestrator
+│   ├── frames/             # UI section frames
+│   └── widgets/            # Reusable widgets
+└── utils/
+    └── logger.py           # Centralized logger
 
-## Requisitos
+tests/
+├── unit/               # Unit tests for core modules
+└── integration/        # Full scaffold workflow tests
 
-- Python 3.10+
-- Sin dependencias externas
+scripts/
+└── build_exe.py        # PyInstaller build script
+```
 
-## Roadmap (mejoras futuras)
+## Notes
 
-- No modificar archivos existentes (ni timestamps): “skip” + aviso.
-- Modo `dry-run` (simular sin crear nada).
-- CLI con `argparse` para modo no interactivo (pasar parámetros por flags).
-- Soporte opcional para comentarios/placeholders.
-
+- The build script uses `python -m PyInstaller` (capital P). PyInstaller is case-sensitive as a module name.
+- The `--onefile` flag bundles everything into a single `.exe` for easy distribution.
+- Tkinter is included via `--hidden-import` flags since PyInstaller does not detect it automatically.
