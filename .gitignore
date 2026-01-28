@@ -13,6 +13,10 @@ env/
 dist/
 build/
 *.egg-info/
+*.spec
+
+# Not part of this project
+.eslintrc.json
 
 # Testing
 .pytest_cache/
